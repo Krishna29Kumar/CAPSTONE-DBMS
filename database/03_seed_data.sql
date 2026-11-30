@@ -1,0 +1,4 @@
+-- Repeatable seed is the Node generator so generated IDs and bcrypt hashes stay consistent.
+-- From project root run: npm run seed. It creates 560 members, zero-dose members,
+-- partially completed schedules, overdue doses, and 18 villages for coverage examples.
+-- Optional static master sample: mysql -u root -p < database/02_seed_masters.sql

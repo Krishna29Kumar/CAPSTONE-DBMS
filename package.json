@@ -1,0 +1,20 @@
+{
+  "name": "village-health-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "db:setup": "node database/setup.js",
+    "db:check": "node database/check.js",
+    "db:migrate": "node database/migrate.js",
+    "db:seed": "npm --prefix backend run seed",
+    "seed": "npm --prefix backend run seed",
+    "test": "node tests/integrationTest.js",
+    "build": "npm --prefix frontend run build"
+  },
+  "dependencies": {
+    "docx": "^9.16.2"
+  }
+}

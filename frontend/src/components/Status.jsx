@@ -1,0 +1,1 @@
+export default function Status({value}){const cls=value==='done'?'pill-green':value==='overdue'?'pill-red':'pill-amber';return <span className={`pill ${cls}`}>{value==='done'?'Done':value==='overdue'?'Overdue':'Due'}</span>}
