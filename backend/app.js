@@ -9,7 +9,9 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: env.clientOrigin }));
+app.use(cors({
+  origin: (!env.clientOrigin || env.clientOrigin === '*') ? true : [env.clientOrigin, 'http://localhost:5173']
+}));
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', async (req, res) => {

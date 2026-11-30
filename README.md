@@ -1,119 +1,107 @@
-# Village Health and Vaccination Tracker
+# Village Health & Vaccination Tracker (VHT)
 
-Yeh project React (screen), Express (application server) aur MySQL 8 (database) par chalta hai. Isme Nandurbar ke district, blocks, villages, households, members, vaccines, doses aur portals ka demo hai. Database files syllabus concepts ko example SQL ke saath dikhate hain. Distributed setup aur point-in-time recovery yahan samjhaye/simulate kiye gaye hain; alag servers par configure nahi kiye gaye.
+A comprehensive, role-based rural healthcare management platform designed to streamline immunization drives, bridge the gap between rural communities and clinical facilities, coordinate outreach medical camps, and monitor hospital capacities in real time.
 
-## 1. Mac par zaroori tools
+---
 
-Terminal kholo. Homebrew install na ho to official installer `https://brew.sh` se install karo, phir `brew --version` check karo. MySQL 8 ke liye:
+## 📌 Project Overview: What It Does
 
-```sh
-brew install mysql@8.4
-brew services start mysql@8.4
-/opt/homebrew/opt/mysql@8.4/bin/mysql --version
-mysql_secure_installation
-```
+Village Health & Vaccination Tracker provides an integrated digital health ecosystem connecting citizens, medical professionals, hospital administrations, and village leadership:
 
-Secure installation ke prompts dhyan se follow karo aur apna root password yaad rakho. MySQL Workbench optional visual tool hai:
+### 1. 👨‍👩‍👧 Citizen & Family Portal (`user`)
+- **Digital Health Card:** Maintains verified digital vaccination records for all family members.
+- **Member Records & Filter Engine:** Instant resident search with custom sorting and filtering by age bracket and blood group.
+- **Camp Discovery & Enrollment:** Citizens can discover upcoming outreach immunization camps in their village and register with one click.
+- **Appointment Tracking:** Real-time visibility into scheduled doctor visits and clinic appointments.
 
-```sh
-brew install --cask mysqlworkbench
-```
+### 2. 🏥 Hospital Authority Portal (`hospital`)
+- **Live Bed Capacity Tracking:** Real-time monitoring and updating of Total Beds, Available Beds, ICU Beds, and emergency ambulance helplines.
+- **Campaign Launcher:** Plan and schedule targeted health campaigns (e.g., Pulse Polio, Maternal & Child Health TT, Routine Immunization).
+- **Resource & Doctor Assignment:** Designate attending medical officers, specify cold-chain vaccine requirements, and allocate field staff (ANMs, ASHA workers).
+- **Affiliated Doctor Network:** Manage doctors practicing under the hospital's verified license.
 
-Node.js chahiye. Homebrew se `brew install node` chalao, ya nvm ke official setup se LTS Node lo. Version check: `node --version` aur `npm --version`.
+### 3. 🩺 Doctor Portal (`doctor`)
+- **"You are Going!" Schedule Sync:** Automatically highlights camps where duty has been assigned by the affiliated hospital.
+- **Interactive Daily Calendar:** Day-by-day calendar showing scheduled vaccination drives, patient appointments, and duty alerts.
+- **Clinical Overview:** Track upcoming outreach dates and attending responsibilities with instant filters.
 
-Apple Silicon par `mysql: command not found` aaye to Homebrew path ` /opt/homebrew/bin` shell PATH mein hona chahiye. zsh ke liye `echo 'export PATH="/opt/homebrew/bin:$PATH"' >> ~/.zprofile` chala kar naya Terminal kholo.
+### 4. 🏛️ Block Manager / Village Head Portal (`manager`)
+- **Outreach Monitoring:** Dedicated view tracking scheduled camps across villages and blocks without cluttering patient-level records.
+- **Three-Pillar Camp Overview:**
+  - **Schedule & Location:** Camp date, timing, target village, and specific venue (e.g., Gram Panchayat Hall).
+  - **Organizing Hospital:** Hospital name, accreditation license, address, and emergency helplines.
+  - **Doctors & Supplies:** Attending medical officers, required equipment (cold-chain vaccine boxes, syringes), and field volunteers.
+- **One-Click Export:** Export complete jurisdiction camp schedules directly to CSV.
 
-## 2. MySQL connect aur app user
+### 5. 📅 Universal Interactive Camps Calendar
+- Month-by-month and day-by-day interactive calendar.
+- Color-coded indicators:
+  - 🟢 Village Outreach Camps
+  - 🔵 Clinic Appointments & Doctor Visits
+  - 🟣 Registered Family Members
+  - ⭐ Doctor Duty Assignments ("You are Going")
 
-Terminal se: `mysql -u root -p`. Workbench mein New Connection banao: Host `127.0.0.1`, Port `3306`, Username `root`; password store karna optional hai. App ke liye least-privilege account aur roles `database/09_security.sql` mein diye hain. SQL ko administrator account se chalao; demo password ko apne private strong password se badlo. App `.env` mein DB_HOST, DB_USER, DB_PASSWORD, DB_NAME aur private JWT_SECRET rakho. `.env` ko share/commit mat karo.
+---
 
-## 3. Database setup aur migrations
+## 🛠️ Technology Stack
 
-### Option A: Automated migration (Sabse aasan)
-Sabhi tables, views, stored procedures, triggers aur warehouse star-schema ko ek command se chalayein:
+### Frontend
+- **Library:** [React 19](https://react.dev/)
+- **Build Tool:** [Vite](https://vitejs.dev/) (Fast Hot Module Replacement & optimized builds)
+- **Styling:** [Tailwind CSS](https://tailwindcss.com/) (Responsive, modern utility-first UI)
+- **Icons:** [Lucide React](https://lucide.dev/)
+- **Data Visualization:** [Recharts](https://recharts.org/) (Interactive analytics & coverage charts)
+- **Routing:** [React Router v7](https://reactrouter.com/) (Client-side role-based protected routes)
+- **HTTP Client:** [Axios](https://axios-http.com/) (With automatic JWT bearer interceptors)
 
-```sh
-# 1. Run migrations
+### Backend
+- **Runtime:** [Node.js](https://nodejs.org/) (ES Modules)
+- **Framework:** [Express.js](https://expressjs.com/) (RESTful API architecture)
+- **Authentication:** JSON Web Tokens (`jsonwebtoken`) & `bcryptjs` password hashing
+- **Security & Middleware:** `helmet` (HTTP headers security), `cors` (Cross-Origin Resource Sharing), `express-validator` (Request sanitation)
+
+### Database & Data Layer
+- **Database Engine:** [MySQL 8.x](https://www.mysql.com/)
+- **Driver:** `mysql2/promise` (Optimized asynchronous connection pool with SSL support)
+- **Schema Design:** Fully normalized relational schema with foreign key constraints, indexes, and role-based subtype tables (`citizens`, `doctors`, `hospitals`, `managers`).
+- **Cloud-Ready:** Compatible with local MySQL, TiDB Cloud, Aiven, and Railway MySQL.
+
+---
+
+## 🔐 Demo User Credentials
+
+| Role | Portal | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **Citizen / Family** | Family Health Portal | `family01@villagehealth.in` | `Health@2026` |
+| **Doctor** | Doctor Duty Portal | `doctor1@villagehealth.in` | `Health@2026` |
+| **Hospital Authority** | Hospital Administration Portal | `hospital@villagehealth.in` | `Health@2026` |
+| **Village Head** | Block Manager / Village Head Portal | `manager1@villagehealth.in` | `Health@2026` |
+
+---
+
+## 🚀 Quick Start (Local Development)
+
+```bash
+# 1. Clone repository
+git clone https://github.com/<your-username>/village-health-tracker.git
+cd village-health-tracker
+
+# 2. Install dependencies
+npm install
+npm --prefix frontend install
+npm --prefix backend install
+
+# 3. Configure environment
+cp .env.example .env
+# Set your MySQL credentials in .env
+
+# 4. Initialize Database
 npm run db:migrate
-
-# 2. Seed demo data
 npm run seed
 
-# 3. Warehouse facts load karein
-mysql -h 127.0.0.1 -P 3306 -u root village_health -e "CALL sp_load_warehouse();"
+# 5. Start Application
+npm run dev
 ```
 
-### Option B: Master Schema file se (MySQL Workbench / CLI)
-MySQL Workbench mein `database/schema.sql` khol kar Execute karein, ya Terminal se:
-
-```sh
-mysql -h 127.0.0.1 -P 3306 -u root < database/schema.sql
-npm run seed
-mysql -h 127.0.0.1 -P 3306 -u root village_health -e "CALL sp_load_warehouse();"
-```
-
-### Option C: Manual individual scripts
-Detail study ya viva ke liye individual step scripts:
-```sh
-mysql -u root -p < database/01_create_database.sql
-mysql -u root -p < database/01_schema_ddl.sql
-mysql -u root -p < database/02_normalization.sql
-npm run seed
-mysql -u root -p < database/04_queries_dml_joins.sql
-mysql -u root -p < database/06_procedures_functions_triggers.sql
-mysql -u root -p < database/07_transactions_concurrency.sql
-mysql -u root -p < database/08_indexing_optimization.sql
-mysql -u root -p < database/09_security.sql
-mysql -u root -p < database/10_distributed_warehouse.sql
-mysql -u root -p -e "USE village_health; CALL sp_load_warehouse();"
-mysql -u root -p < database/11_metadata_architecture.sql
-```
-
-`03_seed_data.sql` generator ka note hai; seed ko `npm run seed` se chalao. `05_relational_algebra_calculus.md` aur `12_exam_viva_mapping.md` padhne wali guides hain, SQL nahi. Files beginner demonstrations hain; DDL examples ko live user data wale production database par bina review ke mat chalana. Successful SQL command aam taur par `Query OK` dikhata hai. `01_create_database.sql` purana base schema hai aur tables dobara banata hai; existing data sambhal kar hi use karo.
-
-## 4. App start aur demo sign-ins
-
-Project folder se `cp .env.example .env` karo, `.env` values set karo. Phir `npm --prefix backend install` aur `npm --prefix frontend install` chalao. Database ready hone ke baad `npm run seed` seed data ko dobara bana dega. Backend: `npm run dev:backend`; alag Terminal tab mein frontend: `npm run dev:frontend`. Browser mein `http://localhost:5173`; API health `http://localhost:4000/api/health`.
-
-Sab demo passwords `Health@2026` hain:
-
-| Portal | Email |
-|---|---|
-| Citizen/household | family01@villagehealth.in |
-| Doctor | doctor1@villagehealth.in |
-| Block manager | manager1@villagehealth.in |
-| District officer | dm@villagehealth.in |
-
-Yeh sirf local demo logins hain. Bahar share/use karne se pehle change karo.
-
-## 5. Database files kya sikhati hain
-
-- `01_schema_ddl.sql`: table links ko family tree jaisa samjho; PK pehchan hai, FK sambandh hai. Practice DDL scratch table par hai.
-- `02_normalization.sql`: repeated vaccine columns ko alag saaf tables mein baantna, jaise samaan ko label wale dabbon mein rakhna. Summary table report ko tez karne ka denormalized cache hai.
-- `03_seed_data.sql`: Node generator 560 members, zero-dose aur partial/overdue records banata hai.
-- `04_queries_dml_joins.sql`: tables ko jodkar sawalon ke jawab nikalta hai; views portal ke liye saved query jaise hain.
-- `05_relational_algebra_calculus.md`: wahi query ideas symbols aur SQL mein.
-- `06_procedures_functions_triggers.sql`: procedure kaam ke steps bundle karta hai; trigger insert ke baad notification/audit mein madad karta hai. MySQL stored programs Oracle PL/SQL ka equivalent demo hain.
-- `07_transactions_concurrency.sql`: transaction ko ek saath commit/rollback hone wala kaam samjho; two-session locking examples.
-- `08_indexing_optimization.sql`: index kitaab ke index jaisa; EXPLAIN batata hai query ka rasta.
-- `09_security.sql`: roles kam se kam access dete hain; parameterized query input ko data hi rakhti hai.
-- `10_distributed_warehouse.sql`: analytics ke liye alag star-schema, ek hi machine par simulation.
-- `11_metadata_architecture.sql`: information_schema database ki directory jaisa.
-- `12_exam_viva_mapping.md`: teacher ko concept dikhane ke liye seedha file map.
-
-## 6. Two-session transaction demos
-
-Do Terminal tabs kholo. Dono mein `mysql -u root -p village_health` chalao. `07_transactions_concurrency.sql` ke Session A/Session B comments ke steps ko line-by-line follow karo. Pehle low isolation par dirty read dekho, phir READ COMMITTED/REPEATABLE READ/ SERIALIZABLE set karke repeat reads compare karo. Deadlock ke liye A ek row lock kare aur B doosri; phir dono ulta row maangein. Victim ke baad `SHOW ENGINE INNODB STATUS\G` se report dekho. Demo ke baad test transaction rollback karo.
-
-## 7. Common Mac fixes
-
-- Port busy: `brew services list` dekho; doosri MySQL service band karo, ya existing DB ko band kiye bina alternate port configure karo.
-- `mysql` command nahi: `brew --prefix` dekho, Apple Silicon path `/opt/homebrew/bin` ko PATH mein add karo; Intel Mac par aam taur par `/usr/local/bin` hota hai.
-- Access denied: username/password, host (`localhost` vs `127.0.0.1`) aur grants check karo; root password reset karne se pehle local setup instructions padh lo.
-- Auth plugin error: MySQL server aur mysql2 driver update karo; app ko supported account/plugin do, root ko app account ke roop mein use na karo.
-- Workbench connect nahi: service, host, port 3306, firewall aur credentials check karo.
-- `brew services` fail: `brew services list` aur MySQL error log dekho; service restart se pehle existing database files delete mat karo.
-
-## Concept map
-
-Har topic aur exact query ke liye [`database/12_exam_viva_mapping.md`](database/12_exam_viva_mapping.md) dekho. Is project mein source-replica, sharding, CAP aur BASE sirf documented hain. WAL/binlog recovery ka overview/commands diye gaye hain, PITR exercise perform nahi ki gayi. Warehouse ek local MySQL simulation hai. DM portal ka Warehouse analytics tab `/api/dm/analytics` se warehouse fact data padhta hai; ETL ko `CALL sp_load_warehouse()` se refresh karo.
+- **Frontend:** `http://localhost:5173`
+- **Backend API:** `http://localhost:4000`
