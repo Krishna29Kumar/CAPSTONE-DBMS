@@ -27,7 +27,13 @@ r.post(
   '/register',
   loginLimiter,
   body('name').trim().isLength({ min: 2, max: 100 }).withMessage('Full name must be at least 2 characters'),
-  body('email').isEmail().normalizeEmail().withMessage('A valid email address is required'),
+  body('email')
+    .trim()
+    .isEmail()
+    .withMessage('Invalid email address. Please enter a valid email')
+    .matches(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+    .withMessage('Invalid email format (e.g. user@example.com)')
+    .normalizeEmail(),
   body('password').isLength({ min: 6, max: 100 }).withMessage('Password must be at least 6 characters'),
   body('role').isIn(['user', 'doctor', 'manager', 'hospital']).withMessage('Role must be user, doctor, manager, or hospital'),
   body('address').optional().trim(),
@@ -35,7 +41,11 @@ r.post(
   body('village_id').optional({ nullable: true }),
   body('block_id').optional({ nullable: true }),
   body('license_no').optional().trim(),
-  body('phone').optional().trim(),
+  body('phone')
+    .optional({ checkFalsy: true })
+    .trim()
+    .matches(/^[6-9]\d{9}$/)
+    .withMessage('Mobile number must be 10 digits and start after 5 (6, 7, 8, or 9)'),
   body('hospital_name').optional().trim(),
   body('hospital_id').optional({ nullable: true }),
   body('hospital_type').optional().trim(),

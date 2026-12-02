@@ -1,8 +1,34 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Activity, HeartPulse, UserRound, Stethoscope, Building2, Hospital, ArrowRight } from 'lucide-react';
+import { Activity, HeartPulse, UserRound, Stethoscope, Building2, Hospital, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+function validateEmailValue(val) {
+  const v = val.trim();
+  if (!v) return { valid: false, message: 'Email address is required' };
+  if (!EMAIL_REGEX.test(v)) {
+    return { valid: false, message: 'Invalid email! Enter a valid mail like name@example.com' };
+  }
+  return { valid: true, message: 'Valid Email' };
+}
+
+function validateMobileValue(val) {
+  const v = val.trim();
+  if (!v) return { valid: false, message: 'Mobile number is required' };
+  if (!/^\d+$/.test(v)) {
+    return { valid: false, message: 'Invalid mobile! Only 0-9 digits allowed' };
+  }
+  if (!/^[6-9]/.test(v)) {
+    return { valid: false, message: 'Invalid mobile! Must start after 5 (6, 7, 8, or 9)' };
+  }
+  if (v.length !== 10) {
+    return { valid: false, message: `Invalid mobile! Must be 10 digits (${v.length}/10)` };
+  }
+  return { valid: true, message: 'Valid Mobile Number' };
+}
 
 const roleOptions = [
   {
@@ -53,8 +79,14 @@ export default function Register() {
   const [registeredHospitals, setRegisteredHospitals] = useState([]);
 
   const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const { register, busy } = useAuth();
   const nav = useNavigate();
+
+  const emailCheck = validateEmailValue(email);
+  const mobileCheck = validateMobileValue(phone);
+  const showEmailStatus = email.length > 0 || submitted;
+  const showMobileStatus = phone.length > 0 || submitted;
 
   useEffect(() => {
     api.get('/auth/locations')
@@ -69,13 +101,49 @@ export default function Register() {
   async function submit(e) {
     e.preventDefault();
     setError('');
+    setSubmitted(true);
 
+    if (!name.trim() || name.trim().length < 2) {
+      setError('Full name must be at least 2 characters long.');
+      return;
+    }
+
+    if (!emailCheck.valid) {
+      setError(emailCheck.message);
+      return;
+    }
+
+    if (!mobileCheck.valid) {
+      setError(mobileCheck.message);
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters long');
+      return;
+    }
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
     }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long');
+
+    if (!addressVillage.trim()) {
+      setError('Address & Village is required.');
+      return;
+    }
+
+    if ((role === 'doctor' || role === 'hospital') && !licenseNo.trim()) {
+      setError('License / Registration Number is required.');
+      return;
+    }
+
+    if (role === 'manager' && (!villageName.trim() || !blockName.trim())) {
+      setError('Village / Gram Panchayat Name and Block Name are required.');
+      return;
+    }
+
+    if (role === 'hospital' && !emergencyHelpline.trim()) {
+      setError('Emergency Helpline / Ambulance number is required.');
       return;
     }
 
@@ -100,8 +168,8 @@ export default function Register() {
 
     try {
       const payload = {
-        name,
-        email,
+        name: name.trim(),
+        email: email.trim(),
         password,
         role,
         address: addressVillage || undefined,
@@ -109,12 +177,12 @@ export default function Register() {
         village_name: role === 'manager' ? (villageName || addressVillage || undefined) : undefined,
         block_name: role === 'manager' ? (blockName || undefined) : undefined,
         designation: role === 'manager' ? managerDesignation : undefined,
-        phone: phone || undefined,
+        phone: phone.trim(),
         license_no: (role === 'doctor' || role === 'hospital') ? licenseNo || undefined : (role === 'manager' ? officeId || undefined : undefined),
         hospital_name: role === 'doctor' ? doctorHospitalName.trim() : undefined,
         hospital_type: role === 'hospital' ? hospitalType : undefined,
         total_beds: role === 'hospital' ? Number(totalBeds) || 100 : undefined,
-        emergency_helpline: role === 'hospital' ? emergencyHelpline || phone : undefined,
+        emergency_helpline: role === 'hospital' ? emergencyHelpline || phone.trim() : undefined,
         gender: role === 'user' ? gender : undefined,
         date_of_birth: role === 'user' ? dob : undefined
       };
@@ -156,7 +224,7 @@ export default function Register() {
           </p>
         </div>
 
-        <form onSubmit={submit} className="card mt-8 p-6 md:p-8">
+        <form onSubmit={submit} noValidate className="card mt-8 p-6 md:p-8">
           {/* Role Selection */}
           <label className="mb-3 block text-sm font-bold text-slate-700">
             I am registering as:
@@ -207,14 +275,33 @@ export default function Register() {
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">Email Address</label>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label className="block text-sm font-medium text-slate-700">Email Address</label>
+                  {showEmailStatus && emailCheck.valid && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+                      <CheckCircle2 size={12} /> {emailCheck.message}
+                    </span>
+                  )}
+                </div>
+                {showEmailStatus && !emailCheck.valid && (
+                  <div className="mb-1.5 flex items-center gap-1.5 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 border border-red-200">
+                    <AlertCircle size={13} className="shrink-0" />
+                    <span>{emailCheck.message}</span>
+                  </div>
+                )}
                 <input
                   required
                   type="email"
                   placeholder={role === 'hospital' ? 'hospital@villagehealth.in' : 'name@villagehealth.in'}
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="min-h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm outline-none focus:border-health-500 focus:ring-2 focus:ring-health-100"
+                  className={`min-h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition ${
+                    showEmailStatus
+                      ? emailCheck.valid
+                        ? 'border-emerald-500 bg-emerald-50/20 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100'
+                        : 'border-red-500 bg-red-50/20 focus:border-red-600 focus:ring-2 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-health-500 focus:ring-2 focus:ring-health-100'
+                  }`}
                 />
               </div>
 
@@ -243,16 +330,35 @@ export default function Register() {
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">
-                  {role === 'hospital' ? 'Hospital Phone / Reception' : 'Phone Number'}
-                </label>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label className="block text-sm font-medium text-slate-700">
+                    {role === 'hospital' ? 'Hospital Mobile Number' : 'Mobile Number'}
+                  </label>
+                  {showMobileStatus && mobileCheck.valid && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
+                      <CheckCircle2 size={12} /> {mobileCheck.message}
+                    </span>
+                  )}
+                </div>
+                {showMobileStatus && !mobileCheck.valid && (
+                  <div className="mb-1.5 flex items-center gap-1.5 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 border border-red-200">
+                    <AlertCircle size={13} className="shrink-0" />
+                    <span>{mobileCheck.message}</span>
+                  </div>
+                )}
                 <input
                   required
                   type="tel"
-                  placeholder={role === 'hospital' ? 'e.g. 02564-222100' : 'e.g. 9876543210'}
+                  placeholder="10 digits starting 6-9 (e.g. 9876543210)"
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
-                  className="min-h-11 w-full rounded-xl border border-slate-200 px-3.5 text-sm outline-none focus:border-health-500 focus:ring-2 focus:ring-health-100"
+                  className={`min-h-11 w-full rounded-xl border px-3.5 text-sm outline-none transition ${
+                    showMobileStatus
+                      ? mobileCheck.valid
+                        ? 'border-emerald-500 bg-emerald-50/20 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100'
+                        : 'border-red-500 bg-red-50/20 focus:border-red-600 focus:ring-2 focus:ring-red-100'
+                      : 'border-slate-200 focus:border-health-500 focus:ring-2 focus:ring-health-100'
+                  }`}
                 />
               </div>
 
